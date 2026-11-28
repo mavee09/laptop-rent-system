@@ -1,0 +1,2 @@
+import ResourcePage from '../components/ResourcePage';
+export default function Maintenance() { return <ResourcePage eyebrow="DEVICE CARE" title="Support & maintenance" description="Maintenance records linked to laptop inventory." endpoint="/maintenance" columns={[{ key: 'laptop', label: 'Laptop' }, { key: 'maintenanceDate', label: 'Date' }, { key: 'description', label: 'Description' }, { key: 'status', label: 'Status' }]} />; }

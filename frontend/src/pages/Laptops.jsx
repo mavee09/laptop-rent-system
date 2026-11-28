@@ -1,0 +1,2 @@
+import ResourcePage from '../components/ResourcePage';
+export default function Laptops() { return <ResourcePage eyebrow="INVENTORY" title="Laptops" description="Available devices and their rental rates from the database." endpoint="/laptops" columns={[{ key: 'brand', label: 'Brand' }, { key: 'model', label: 'Model' }, { key: 'category', label: 'Category' }, { key: 'dailyRate', label: 'Daily rate' }, { key: 'status', label: 'Status' }]} />; }

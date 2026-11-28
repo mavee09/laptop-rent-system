@@ -1,0 +1,11 @@
+{
+  "name": "laptop-rental-system",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "dev:frontend": "npm --prefix frontend run dev",
+    "build": "npm --prefix frontend run build",
+    "start": "npm --prefix backend start",
+    "start:backend": "npm --prefix backend start"
+  }
+}
