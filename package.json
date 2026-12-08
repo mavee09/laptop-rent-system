@@ -2,7 +2,11 @@
   "name": "laptop-rental-system",
   "private": true,
   "version": "1.0.0",
+  "type": "module",
   "scripts": {
+    "dev": "node scripts/dev.js",
+    "frontend": "npm --prefix frontend run dev",
+    "backend": "npm --prefix backend run dev",
     "dev:frontend": "npm --prefix frontend run dev",
     "build": "npm --prefix frontend run build",
     "start": "npm --prefix backend start",

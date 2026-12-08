@@ -1,5 +1,8 @@
 import { Router } from 'express';
-import { listRentals } from '../controllers/rentalController.js';
+import { createRental, listRentals, returnRental } from '../controllers/rentalController.js';
+import { requireAuth } from '../middleware/authMiddleware.js';
 const router = Router();
-router.get('/', listRentals);
+router.get('/', requireAuth, listRentals);
+router.post('/', requireAuth, createRental);
+router.post('/:id/return', requireAuth, returnRental);
 export default router;

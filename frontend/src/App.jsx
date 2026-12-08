@@ -13,6 +13,7 @@ import Maintenance from './pages/Maintenance';
 import Reports from './pages/Reports';
 import Landing from './pages/Landing';
 import LaptopCatalog from './pages/LaptopCatalog';
+import AuditLogs from './pages/AuditLogs';
 
 export default function App() {
   return <BrowserRouter><Routes>
@@ -29,6 +30,7 @@ export default function App() {
         <Route path="/categories" element={<Categories />} />
         <Route path="/payments" element={<Payments />} />
         <Route path="/reports" element={<Reports />} />
+        <Route path="/audit-logs" element={<ProtectedRoute roles={['admin']}><AuditLogs /></ProtectedRoute>} />
       </Route>
     </Route>
     <Route path="/" element={<Landing />} />

@@ -1,6 +1,7 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { pool } from '../config/database.js';
+import { recordAuditLog } from '../utils/auditLog.js';
 
 const secret = process.env.JWT_SECRET || 'development-secret-change-me';
 const publicUser = ({ password_hash: _passwordHash, ...user }) => user;
@@ -33,6 +34,7 @@ export async function register(req, res) {
   if (existing.length) return res.status(409).json({ message: 'An account with this email already exists.' });
   const [userResult] = await pool.query('INSERT INTO users (first_name, middle_name, surname, phone, email, password_hash, role) VALUES (?, ?, ?, ?, ?, ?, ?)', [firstName.trim(), middleName.trim(), surname.trim(), phone.trim(), normalizedEmail, await bcrypt.hash(password, 10), 'customer']);
   await pool.query('INSERT INTO customer (user_id, customer_name, phone, email) VALUES (?, ?, ?, ?)', [userResult.insertId, [firstName.trim(), middleName.trim(), surname.trim()].filter(Boolean).join(' '), phone.trim(), normalizedEmail]);
+  await recordAuditLog({ userId: userResult.insertId, email: normalizedEmail, role: 'customer', action: 'auth.registered', entityType: 'user', entityId: userResult.insertId, ipAddress: req.ip });
   return res.status(201).json({ message: 'Registration successful. You can now log in.' });
 }
 
@@ -40,9 +42,13 @@ export async function login(req, res) {
   const { email, password } = req.body;
   const [rows] = await pool.query('SELECT id, first_name, middle_name, surname, phone, email, password_hash, role FROM users WHERE email = ?', [email?.trim().toLowerCase()]);
   const user = rows[0];
-  if (!user || !(await bcrypt.compare(password || '', user.password_hash))) return res.status(401).json({ message: 'Invalid email or password.' });
+  if (!user || !(await bcrypt.compare(password || '', user.password_hash))) {
+    await recordAuditLog({ email: email?.trim().toLowerCase() || null, action: 'auth.login_failed', entityType: 'auth', ipAddress: req.ip });
+    return res.status(401).json({ message: 'Invalid email or password.' });
+  }
   const result = { id: user.id, firstName: user.first_name, middleName: user.middle_name, surname: user.surname, phone: user.phone, email: user.email, role: user.role };
-  const token = jwt.sign({ id: result.id, role: result.role }, secret, { expiresIn: '8h' });
+  const token = jwt.sign({ id: result.id, role: result.role, email: result.email }, secret, { expiresIn: '8h' });
+  await recordAuditLog({ userId: result.id, email: result.email, role: result.role, action: 'auth.login', entityType: 'user', entityId: result.id, ipAddress: req.ip });
   return res.json({ token, user: publicUser(result) });
 }
 

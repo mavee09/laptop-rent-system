@@ -20,6 +20,7 @@ function getNavigation() {
     { label: 'Overview', path: '/dashboard' }, { label: 'Customers', path: '/customers' }, { label: 'Staff', path: '/staff' },
     { label: 'Laptops', path: '/laptops' }, { label: 'Categories', path: '/categories' }, { label: 'Rentals', path: '/rentals' },
     { label: 'Payments', path: '/payments' }, { label: 'Maintenance', path: '/maintenance' }, { label: 'Reports', path: '/reports' },
+    ...(role === 'admin' ? [{ label: 'Audit logs', path: '/audit-logs' }] : []),
   ];
   return [{ label: 'Overview', path: '/dashboard' }, { label: 'My rentals', path: '/rentals' }, { label: 'Available laptops', path: '/laptops' }, { label: 'Support', path: '/maintenance' }];
 }

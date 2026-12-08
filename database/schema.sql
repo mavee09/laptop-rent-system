@@ -61,6 +61,7 @@ CREATE TABLE IF NOT EXISTS LAPTOP (
     specs TEXT,
     serial_number VARCHAR(100) UNIQUE NOT NULL,
     daily_rate DECIMAL(10, 2) NOT NULL,
+    monthly_cap DECIMAL(10, 2) NOT NULL DEFAULT 2500.00,
     status ENUM('available', 'rented', 'maintenance', 'retired') NOT NULL DEFAULT 'available',
     CONSTRAINT fk_laptop_category FOREIGN KEY (category_id) REFERENCES CATEGORY(category_id)
         ON UPDATE CASCADE ON DELETE RESTRICT,
@@ -76,7 +77,10 @@ CREATE TABLE IF NOT EXISTS RENTAL (
     staff_id INT NOT NULL,
     rental_date DATE NOT NULL,
     expected_return_date DATE NOT NULL,
+    rental_start_at DATETIME,
+    expected_return_at DATETIME,
     actual_return_date DATE,
+    actual_return_at DATETIME,
     rental_status ENUM('reserved', 'active', 'completed', 'overdue', 'cancelled') NOT NULL DEFAULT 'reserved',
     CONSTRAINT fk_rental_customer FOREIGN KEY (customer_id) REFERENCES CUSTOMER(customer_id)
         ON UPDATE CASCADE ON DELETE RESTRICT,
@@ -96,7 +100,9 @@ CREATE TABLE IF NOT EXISTS RENTAL_DETAIL (
     laptop_id INT NOT NULL,
     quantity INT NOT NULL,
     days_rented INT NOT NULL,
+    duration_hours SMALLINT UNSIGNED NOT NULL DEFAULT 24,
     daily_rate DECIMAL(10, 2) NOT NULL,
+    monthly_cap DECIMAL(10, 2) NOT NULL DEFAULT 2500.00,
     subtotal DECIMAL(10, 2) NOT NULL,
     CONSTRAINT fk_rental_detail_rental FOREIGN KEY (rental_id) REFERENCES RENTAL(rental_id)
         ON UPDATE CASCADE ON DELETE CASCADE,
@@ -105,9 +111,29 @@ CREATE TABLE IF NOT EXISTS RENTAL_DETAIL (
     CONSTRAINT uq_rental_laptop UNIQUE (rental_id, laptop_id),
     CONSTRAINT chk_rental_detail_quantity CHECK (quantity > 0),
     CONSTRAINT chk_rental_detail_days CHECK (days_rented > 0),
+    CONSTRAINT chk_rental_detail_duration CHECK (duration_hours BETWEEN 1 AND 720),
     CONSTRAINT chk_rental_detail_rate CHECK (daily_rate >= 0),
     CONSTRAINT chk_rental_detail_subtotal CHECK (subtotal >= 0),
     INDEX idx_rental_detail_laptop (laptop_id)
+) ENGINE=InnoDB;
+
+-- 6a. AUDIT_LOG Table (user activity history for administrators)
+CREATE TABLE IF NOT EXISTS AUDIT_LOG (
+    audit_log_id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT,
+    user_email VARCHAR(255),
+    user_role VARCHAR(30),
+    action VARCHAR(100) NOT NULL,
+    entity_type VARCHAR(50) NOT NULL,
+    entity_id BIGINT,
+    details JSON,
+    ip_address VARCHAR(45),
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_audit_log_user FOREIGN KEY (user_id) REFERENCES users(id)
+        ON UPDATE CASCADE ON DELETE SET NULL,
+    INDEX idx_audit_log_created_at (created_at),
+    INDEX idx_audit_log_user (user_id),
+    INDEX idx_audit_log_action (action)
 ) ENGINE=InnoDB;
 
 -- 7. PAYMENT Table

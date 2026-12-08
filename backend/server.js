@@ -9,8 +9,10 @@ import rentalRoutes from './routes/rentalRoutes.js';
 import paymentRoutes from './routes/paymentRoutes.js';
 import maintenanceRoutes from './routes/maintenanceRoutes.js';
 import categoryRoutes from './routes/categoryRoutes.js';
+import auditLogRoutes from './routes/auditLogRoutes.js';
 import { ensureDemoUsers } from './controllers/authController.js';
 import { ensureDemoLaptops } from './controllers/laptopController.js';
+import { initializeDatabase } from './config/database.js';
 
 const app = express();
 app.use(cors());
@@ -24,9 +26,15 @@ app.use('/api/rentals', rentalRoutes);
 app.use('/api/payments', paymentRoutes);
 app.use('/api/maintenance', maintenanceRoutes);
 app.use('/api/categories', categoryRoutes);
+app.use('/api/audit-logs', auditLogRoutes);
 
 const port = process.env.PORT || 5000;
-ensureDemoUsers()
+initializeDatabase()
+  .then(() => ensureDemoUsers())
   .then(() => ensureDemoLaptops())
   .then(() => app.listen(port, () => console.log(`API listening on port ${port}`)))
-  .catch((error) => { console.error('Database initialization failed:', error.message); process.exit(1); });
+  .catch((error) => {
+    console.error('Database initialization failed:', error.message);
+    console.error('Check MySQL is running and backend/.env contains the correct DB_HOST, DB_USER, DB_PASSWORD, and DB_NAME values.');
+    process.exit(1);
+  });
